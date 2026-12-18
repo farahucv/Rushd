@@ -165,6 +165,15 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 600;
+    final title = AppText(
+      'Manage Offers',
+      style: TextStyle(
+        color: Colors.white,
+        fontSize: mobile ? 22 : 28,
+        fontWeight: FontWeight.bold,
+      ),
+    );
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -179,86 +188,89 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 40,
-                  vertical: 20,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    RushdHomeLogo(
-                      width: 180,
-                      errorBuilder: (context, error, stackTrace) {
-                        return AppText(
-                          'Rushd',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        );
-                      },
-                    ),
-
-                    Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.pop(context);
-                          },
-                          child: _navItem("Home"),
-                        ),
-
-                        const SizedBox(width: 35),
-
-                        _navItem("Manage Offers", active: true),
-
-                        const SizedBox(width: 35),
-
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const ReviewRequestsScreen(),
-                              ),
-                            );
-                          },
-                          child: _navItem("Review Requests"),
-                        ),
-                      ],
-                    ),
-
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.lightBlue,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                      ),
-                      onPressed: _signOut,
-                      child: AppText(
-                        "Sign Out",
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              Expanded(
-                child: Padding(
+              if (mobile)
+                _mobileTopBar(context)
+              else
+                Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 40,
                     vertical: 20,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      RushdHomeLogo(
+                        width: 180,
+                        errorBuilder: (context, error, stackTrace) {
+                          return AppText(
+                            'Rushd',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          );
+                        },
+                      ),
+  
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.pop(context);
+                            },
+                            child: _navItem("Home"),
+                          ),
+  
+                          const SizedBox(width: 35),
+  
+                          _navItem("Manage Offers", active: true),
+  
+                          const SizedBox(width: 35),
+  
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const ReviewRequestsScreen(),
+                                ),
+                              );
+                            },
+                            child: _navItem("Review Requests"),
+                          ),
+                        ],
+                      ),
+  
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.lightBlue,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
+                        ),
+                        onPressed: _signOut,
+                        child: AppText(
+                          "Sign Out",
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: mobile ? 16 : 40,
+                    vertical: mobile ? 12 : 20,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,6 +278,13 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
                       Row(
                         children: [
                           IconButton(
+                            constraints: mobile
+                                ? const BoxConstraints.tightFor(
+                                    width: 40,
+                                    height: 44,
+                                  )
+                                : null,
+                            padding: mobile ? EdgeInsets.zero : null,
                             icon: const Icon(
                               Icons.arrow_back,
                               color: Colors.white,
@@ -275,22 +294,32 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
                             },
                           ),
 
-                          const SizedBox(width: 10),
+                          SizedBox(width: mobile ? 4 : 10),
 
-                          AppText(
-                            "Manage Offers",
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-
-                          const Spacer(),
+                          if (mobile) ...[
+                            Expanded(child: title),
+                            const SizedBox(width: 8),
+                          ] else ...[
+                            title,
+                            const Spacer(),
+                          ],
 
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.lightBlue,
+                              padding: mobile
+                                  ? const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    )
+                                  : null,
+                              minimumSize: mobile ? const Size(0, 40) : null,
+                              textStyle: mobile
+                                  ? const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    )
+                                  : null,
                             ),
                             onPressed: () async {
                               final result = await Navigator.push<LoanOffer>(
@@ -304,11 +333,23 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
                                 await _loadOffers();
                               }
                             },
-                            icon: const Icon(Icons.add, color: Colors.white),
-                            label: const Text(
-                              'Add Offer',
-                              style: TextStyle(color: Colors.white),
+                            icon: Icon(
+                              Icons.add,
+                              color: Colors.white,
+                              size: mobile ? 16 : null,
                             ),
+                            label: mobile
+                                ? Text(
+                                    AppSettings.instance.tr('Add Offer'),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                    ),
+                                  )
+                                : const Text(
+                                    'Add Offer',
+                                    style: TextStyle(color: Colors.white),
+                                  ),
                           ),
                         ],
                       ),
@@ -443,15 +484,87 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
     );
   }
 
-  Widget _navItem(String title, {bool active = false}) {
+  Widget _mobileTopBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              RushdHomeLogo(width: 115),
+              const Spacer(),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.lightBlue,
+                  minimumSize: const Size(0, 40),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+                onPressed: _signOut,
+                child: const AppText(
+                  'Sign Out',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _mobileNavItem('Home', onTap: () => Navigator.pop(context)),
+              _mobileNavItem('Manage Offers', active: true),
+              _mobileNavItem(
+                'Review Requests',
+                onTap: () => Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ReviewRequestsScreen(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _mobileNavItem(
+    String title, {
+    bool active = false,
+    VoidCallback? onTap,
+  }) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: _navItem(title, active: active, compact: true),
+        ),
+      ),
+    );
+  }
+
+  Widget _navItem(String title, {bool active = false, bool compact = false}) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         AppText(
           title,
+          textAlign: compact ? TextAlign.center : null,
           style: TextStyle(
             color: active ? Colors.lightBlue : Colors.white60,
-            fontSize: 14,
+            fontSize: compact ? 12 : 14,
             fontWeight: active ? FontWeight.bold : FontWeight.normal,
           ),
         ),
@@ -462,7 +575,9 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
             width: 25,
             height: 2,
             color: Colors.lightBlue,
-          ),
+          )
+        else if (compact)
+          const SizedBox(height: 6),
       ],
     );
   }
