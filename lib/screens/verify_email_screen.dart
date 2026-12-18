@@ -589,13 +589,13 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   }
 
   Widget _codeBoxes() {
-    const gap = 8.0;
-
     return LayoutBuilder(
       builder: (context, constraints) {
+        final gap = constraints.maxWidth < 300 ? 4.0 : 8.0;
         final size =
             ((constraints.maxWidth - gap * (_codeLength - 1)) / _codeLength)
-                .clamp(36.0, 54.0);
+                .clamp(0.0, 54.0);
+        final height = (size + 6).clamp(44.0, 60.0);
 
         // Codes are read left to right in Arabic too.
         return Directionality(
@@ -604,8 +604,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (var i = 0; i < _codeLength; i++) ...[
-                if (i > 0) const SizedBox(width: gap),
-                SizedBox(width: size, height: size + 6, child: _digitBox(i)),
+                if (i > 0) SizedBox(width: gap),
+                SizedBox(width: size, height: height, child: _digitBox(i)),
               ],
             ],
           ),

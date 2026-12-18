@@ -138,19 +138,8 @@ class _SplashScreenState extends State<SplashScreen> {
       // LENDER
       // =========================
       if (role == 'lender') {
-        final verified =
-            profile['lender_verified'] == true &&
-            profile['lender_verification_status'] == 'approved';
-
-        if (!verified) {
-          await _supabase.auth.signOut();
-
-          if (!mounted) return;
-
-          _goToHome();
-          return;
-        }
-
+        // The lender dashboard handles verification and restricts access
+        // to offers/requests. Keep pending lenders signed in after refresh.
         final lenderName =
             profile['full_name']?.toString() ?? 'Lender';
 

@@ -13,7 +13,23 @@ class BorrowerAppState extends ChangeNotifier {
   double income=0, debts=0, expenses=0, amount=0;
   String selectedBank='Al Rajhi Bank';
   final List<BorrowerRequest> requests=[];
-  void register({required String name, required String emailAddress, required String mobile}) { fullName=name.trim(); email=emailAddress.trim(); phone=mobile.trim(); notifyListeners(); }
+  void register({
+    required String name,
+    required String emailAddress,
+    required String mobile,
+  }) {
+    // Don't carry the previous account's local assessment into a new account.
+    if (email.trim().toLowerCase() != emailAddress.trim().toLowerCase()) {
+      loanType = 'Personal Loan';
+      income = debts = expenses = amount = 0;
+      selectedBank = 'Al Rajhi Bank';
+      requests.clear();
+    }
+    fullName = name.trim();
+    email = emailAddress.trim();
+    phone = mobile.trim();
+    notifyListeners();
+  }
   void selectLoanType(String value){loanType=value; notifyListeners();}
   void saveAssessment({required double monthlyIncome,required double existingDebts,required double monthlyExpenses,required double desiredAmount}){income=monthlyIncome;debts=existingDebts;expenses=monthlyExpenses;amount=desiredAmount;notifyListeners();}
   void selectBank(String bank){selectedBank=bank;notifyListeners();}

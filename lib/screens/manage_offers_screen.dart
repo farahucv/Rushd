@@ -11,6 +11,7 @@ import '../services/loan_offer_service.dart';
 import 'add_offer_screen.dart';
 import 'home_screen.dart';
 import 'review_requests_screen.dart';
+import 'lender_mobile_header.dart';
 
 class ManageOffersScreen extends StatefulWidget {
   final List<LoanOffer> offers;
@@ -212,7 +213,7 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
                           );
                         },
                       ),
-  
+
                       Row(
                         children: [
                           GestureDetector(
@@ -221,13 +222,13 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
                             },
                             child: _navItem("Home"),
                           ),
-  
+
                           const SizedBox(width: 35),
-  
+
                           _navItem("Manage Offers", active: true),
-  
+
                           const SizedBox(width: 35),
-  
+
                           GestureDetector(
                             onTap: () {
                               Navigator.pushReplacement(
@@ -241,7 +242,7 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
                           ),
                         ],
                       ),
-  
+
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.lightBlue,
@@ -346,9 +347,9 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
                                       fontSize: 12,
                                     ),
                                   )
-                                : const Text(
-                                    'Add Offer',
-                                    style: TextStyle(color: Colors.white),
+                                : Text(
+                                    AppSettings.instance.tr('Add Offer'),
+                                    style: const TextStyle(color: Colors.white),
                                   ),
                           ),
                         ],
@@ -374,21 +375,7 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
                                 itemBuilder: (context, index) {
                                   final offer = _currentOffers[index];
 
-                                  return Container(
-                                    margin: const EdgeInsets.only(bottom: 15),
-                                    padding: const EdgeInsets.all(24),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.08,
-                                      ),
-                                      borderRadius: BorderRadius.circular(25),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Expanded(
-                                          child: Column(
+                                  final details = Column(
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
@@ -421,10 +408,10 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
                                                 ),
                                               ),
                                             ],
-                                          ),
-                                        ),
-
-                                        Row(
+                                          );
+                                  final actions = Wrap(
+                                          spacing: 10,
+                                          runSpacing: 8,
                                           children: [
                                             ElevatedButton(
                                               style: ElevatedButton.styleFrom(
@@ -445,8 +432,6 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
                                               ),
                                             ),
 
-                                            const SizedBox(width: 10),
-
                                             ElevatedButton(
                                               style: ElevatedButton.styleFrom(
                                                 backgroundColor:
@@ -466,9 +451,33 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
                                               ),
                                             ),
                                           ],
-                                        ),
-                                      ],
+                                        );
+                                  return Container(
+                                    margin: const EdgeInsets.only(bottom: 15),
+                                    padding: EdgeInsets.all(mobile ? 16 : 24),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.08),
+                                      borderRadius: BorderRadius.circular(25),
                                     ),
+                                    child: mobile
+                                        ? Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              details,
+                                              const SizedBox(height: 12),
+                                              Align(
+                                                alignment: AlignmentDirectional.centerEnd,
+                                                child: actions,
+                                              ),
+                                            ],
+                                          )
+                                        : Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Expanded(child: details),
+                                              actions,
+                                            ],
+                                          ),
                                   );
                                 },
                               ),
@@ -484,101 +493,46 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
     );
   }
 
-  Widget _mobileTopBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              RushdHomeLogo(width: 115),
-              const Spacer(),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.lightBlue,
-                  minimumSize: const Size(0, 40),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                ),
-                onPressed: _signOut,
-                child: const AppText(
-                  'Sign Out',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              _mobileNavItem('Home', onTap: () => Navigator.pop(context)),
-              _mobileNavItem('Manage Offers', active: true),
-              _mobileNavItem(
-                'Review Requests',
-                onTap: () => Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const ReviewRequestsScreen(),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _mobileNavItem(
-    String title, {
-    bool active = false,
-    VoidCallback? onTap,
-  }) {
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: _navItem(title, active: active, compact: true),
+  Widget _mobileTopBar(BuildContext context) => LenderMobileHeader(
+    activeIndex: 1,
+    trailing: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.lightBlue,
+          minimumSize: const Size(0, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        ),
+        onPressed: _signOut,
+        child: Text(
+          AppSettings.instance.tr('Sign Out'),
+          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
         ),
       ),
-    );
-  }
+    onHome: () => Navigator.pop(context),
+    onReview: () => Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const ReviewRequestsScreen()),
+    ),
+  );
 
-  Widget _navItem(String title, {bool active = false, bool compact = false}) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AppText(
-          title,
-          textAlign: compact ? TextAlign.center : null,
-          style: TextStyle(
-            color: active ? Colors.lightBlue : Colors.white60,
-            fontSize: compact ? 12 : 14,
-            fontWeight: active ? FontWeight.bold : FontWeight.normal,
-          ),
+  Widget _navItem(String title, {bool active = false}) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      AppText(
+        title,
+        style: TextStyle(
+          color: active ? Colors.lightBlue : Colors.white60,
+          fontSize: 14,
+          fontWeight: active ? FontWeight.bold : FontWeight.normal,
         ),
-
-        if (active)
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            width: 25,
-            height: 2,
-            color: Colors.lightBlue,
-          )
-        else if (compact)
-          const SizedBox(height: 6),
-      ],
-    );
-  }
+      ),
+      if (active)
+        Container(
+          margin: const EdgeInsets.only(top: 4),
+          width: 25,
+          height: 2,
+          color: Colors.lightBlue,
+        ),
+    ],
+  );
 }

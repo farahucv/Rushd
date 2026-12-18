@@ -7,7 +7,9 @@ import 'lender_register_screen.dart';
 import 'borrower_register_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.onResumeSession});
+
+  final VoidCallback? onResumeSession;
 
   final List<Map<String, String>> partnerBanks = const [
     {"name": "Riyad Bank", "logo": "assets/images/Riyad-Bank-Logo.png"},
@@ -85,7 +87,7 @@ class HomeScreen extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                   ),
-                                  onPressed: () {
+                                  onPressed: onResumeSession ?? () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -95,7 +97,7 @@ class HomeScreen extends StatelessWidget {
                                     );
                                   },
                                   child: AppText(
-                                    'Sign in',
+                                    onResumeSession == null ? 'Sign in' : 'Dashboard',
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
@@ -218,7 +220,7 @@ class HomeScreen extends StatelessWidget {
                                               backgroundColor: Colors.lightBlue,
                                               foregroundColor: Colors.white,
                                             ),
-                                            onPressed: () {
+                                            onPressed: onResumeSession ?? () {
                                               Navigator.push(
                                                 context,
                                                 MaterialPageRoute(
@@ -228,13 +230,16 @@ class HomeScreen extends StatelessWidget {
                                               );
                                             },
                                             child: AppText(
-                                              'Start Your Assessment →',
+                                              onResumeSession == null
+                                                  ? 'Start Your Assessment →'
+                                                  : 'Return to Dashboard',
                                               style: const TextStyle(
                                                 color: Colors.white,
                                               ),
                                             ),
                                           ),
-                                          OutlinedButton(
+                                          if (onResumeSession == null)
+                                            OutlinedButton(
                                             onPressed: () {
                                               Navigator.push(
                                                 context,
@@ -294,6 +299,7 @@ class HomeScreen extends StatelessWidget {
 
                     AppText(
                       'How Rushd Works',
+                      textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 36,
@@ -327,18 +333,21 @@ class HomeScreen extends StatelessWidget {
                           'Choose Loan Type',
                           'Select Personal, Business, or Investment financing based on your need.',
                           Icons.credit_card_outlined,
+                          mobile: mobile,
                         ),
                         processCard(
                           '02',
                           'Enter Financial Details',
                           'Add income, obligations, expenses and requested amount for assessment.',
                           Icons.person_outline,
+                          mobile: mobile,
                         ),
                         processCard(
                           '03',
                           'Compare & Submit',
                           'Review suitable offers and submit your request directly through Rushd.',
                           Icons.compare_arrows,
+                          mobile: mobile,
                         ),
                       ],
                     ),
@@ -395,7 +404,7 @@ class HomeScreen extends StatelessWidget {
 
   Widget _homeSignInButton(BuildContext context) {
     return SizedBox(
-      width: 70,
+      width: onResumeSession == null ? 70 : 96,
       height: 44,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
@@ -406,15 +415,15 @@ class HomeScreen extends StatelessWidget {
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         ),
-        onPressed: () => Navigator.push(
+        onPressed: onResumeSession ?? () => Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => const LoginScreen()),
         ),
-        child: const FittedBox(
+        child: FittedBox(
           fit: BoxFit.scaleDown,
           child: AppText(
-            'Sign in',
-            style: TextStyle(
+            onResumeSession == null ? 'Sign in' : 'Dashboard',
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 12,
               fontWeight: FontWeight.bold,
@@ -466,12 +475,19 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            AppText(
-              'Enter your loan type and financial details,\n'
-              'compare suitable offers, submit your request\n'
-              'through Rushd, and let lender representatives\n'
-              'review it inside the platform.',
-              style: const TextStyle(color: Colors.white70, height: 1.5),
+            Text(
+              AppSettings.instance.tr(
+                'Enter your loan type and financial details,\n'
+                'compare suitable offers, submit your request\n'
+                'through Rushd, and let lender representatives\n'
+                'review it inside the platform.',
+              ).replaceAll('\n', ' '),
+              style: TextStyle(
+                color: AppSettings.instance.isDark
+                    ? Colors.white70
+                    : const Color(0xff202033),
+                height: 1.5,
+              ),
             ),
             const SizedBox(height: 30),
             Wrap(
@@ -483,7 +499,7 @@ class HomeScreen extends StatelessWidget {
                     backgroundColor: Colors.lightBlue,
                     foregroundColor: Colors.white,
                   ),
-                  onPressed: () => Navigator.push(
+                  onPressed: onResumeSession ?? () => Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) => const BorrowerRegisterScreen(),
@@ -492,9 +508,12 @@ class HomeScreen extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const AppText(
-                        'Start Your Assessment',
-                        style: TextStyle(color: Colors.white),
+                      Flexible(
+                        child: AppText(
+                          onResumeSession == null ? 'Start Your Assessment' : 'Return to Dashboard',
+                          style: const TextStyle(color: Colors.white),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Icon(
@@ -507,7 +526,8 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                OutlinedButton(
+                if (onResumeSession == null)
+                  OutlinedButton(
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -695,11 +715,13 @@ class HomeScreen extends StatelessWidget {
     String number,
     String title,
     String description,
-    IconData icon,
-  ) {
+    IconData icon, {
+    bool mobile = false,
+  }) {
     return Container(
       width: 300,
-      height: 180,
+      height: mobile ? null : 180,
+      constraints: mobile ? const BoxConstraints(minHeight: 180) : null,
       margin: const EdgeInsets.all(10),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -833,10 +855,10 @@ class HomeScreen extends StatelessWidget {
 
   Widget _featureGrid({bool compact = false}) {
     final cards = [
-      featureCard('AI-supported eligibility score'),
-      featureCard('Compare offers from banks shown (sample data)'),
-      featureCard('Submit requests inside the platform'),
-      featureCard('Track lender decisions clearly'),
+      featureCard('AI-supported eligibility score', mobile: compact),
+      featureCard('Compare offers from banks shown (sample data)', mobile: compact),
+      featureCard('Submit requests inside the platform', mobile: compact),
+      featureCard('Track lender decisions clearly', mobile: compact),
     ];
     if (compact) {
       return Column(
@@ -866,9 +888,10 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget featureCard(String text) {
+  Widget featureCard(String text, {bool mobile = false}) {
     return Container(
-      height: 95,
+      height: mobile ? null : 95,
+      constraints: mobile ? const BoxConstraints(minHeight: 95) : null,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppPalette.panel,

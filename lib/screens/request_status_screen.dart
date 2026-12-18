@@ -107,7 +107,10 @@ class _RequestStatusScreenState extends State<RequestStatusScreen> {
     return BorrowerShell(
       active: 2,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 38),
+        padding: EdgeInsets.symmetric(
+          horizontal: MediaQuery.sizeOf(context).width < 600 ? 16 : 24,
+          vertical: MediaQuery.sizeOf(context).width < 600 ? 24 : 38,
+        ),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 850),
@@ -261,9 +264,36 @@ class _RequestStatusScreenState extends State<RequestStatusScreen> {
       statusTitle = 'PENDING';
     }
 
+    final mobile = MediaQuery.sizeOf(context).width < 600;
+    final statusBadge = Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 8,
+      ),
+      decoration: BoxDecoration(
+        color: statusColor.withValues(alpha: .15),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(statusIcon, color: statusColor, size: 16),
+          const SizedBox(width: 6),
+          AppText(
+            statusTitle,
+            style: TextStyle(
+              color: statusColor,
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(22),
+      padding: EdgeInsets.all(mobile ? 16 : 22),
       decoration: panel(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -314,35 +344,17 @@ class _RequestStatusScreenState extends State<RequestStatusScreen> {
                 ),
               ),
 
-              const SizedBox(width: 10),
-
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: .15),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(statusIcon, color: statusColor, size: 16),
-                    const SizedBox(width: 6),
-                    AppText(
-                      statusTitle,
-                      style: TextStyle(
-                        color: statusColor,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              if (!mobile) ...[
+                const SizedBox(width: 10),
+                statusBadge,
+              ],
             ],
           ),
+
+          if (mobile) ...[
+            const SizedBox(height: 10),
+            statusBadge,
+          ],
 
           if (finalOffer != null) ...[
             const SizedBox(height: 18),

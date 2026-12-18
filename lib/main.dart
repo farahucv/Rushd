@@ -71,7 +71,14 @@ class RushdApp extends StatelessWidget {
         home: const SplashScreen(),
 
         routes: {
-          '/home': (_) => const HomeScreen(),
+          '/home': (context) => HomeScreen(
+            onResumeSession: supabase.auth.currentSession == null
+                ? null
+                : () => Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => const SplashScreen()),
+                    (route) => false,
+                  ),
+          ),
           '/borrowerDashboard': (_) => const BorrowerDashboardScreen(),
           '/chooseLoanType': (_) => const ChooseLoanTypeScreen(),
           '/loanAssessment': (_) => const SecureLoanAssessmentScreen(),

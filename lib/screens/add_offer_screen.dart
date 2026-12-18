@@ -212,6 +212,7 @@ class _AddOfferScreenState extends State<AddOfferScreen> {
                     const SizedBox(height: 8),
 
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: selectedLoanType,
                       dropdownColor: AppPalette.bg2,
                       decoration: inputDecoration(),
@@ -361,7 +362,7 @@ class _AddOfferScreenState extends State<AddOfferScreen> {
 
           return null;
         },
-        decoration: inputDecoration().copyWith(hintText: hint),
+        decoration: inputDecoration().copyWith(hintText: AppSettings.instance.tr(hint)),
       ),
     );
   }

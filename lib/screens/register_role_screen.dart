@@ -113,7 +113,7 @@ class _RegisterRoleScreenState extends State<RegisterRoleScreen> {
                                   ),
                                   elevation: 2,
                                 ),
-                                onPressed: () {
+                                onPressed: selectedRole.isEmpty ? null : () {
                                   if (selectedRole == "borrower") {
                                     Navigator.push(
                                       context,

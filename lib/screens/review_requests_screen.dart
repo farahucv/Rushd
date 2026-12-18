@@ -13,6 +13,7 @@ import 'obligations_ui.dart';
 
 import 'lender_application_panel.dart';
 import 'manage_offers_screen.dart';
+import 'lender_mobile_header.dart';
 
 class ReviewRequestsScreen extends StatefulWidget {
   const ReviewRequestsScreen({super.key});
@@ -123,6 +124,7 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 600;
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -137,7 +139,25 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              Padding(
+              if (mobile)
+                LenderMobileHeader(
+                  activeIndex: 2,
+                  onHome: _navigateToHome,
+                  onManage: _openManageOffers,
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.lightBlue.withValues(alpha: .2),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: AppText(
+                      'New Requests: ${requests.where((r) => r.status == 'pending').length}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                    ),
+                  ),
+                )
+              else Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 40,
                   vertical: 20,
@@ -197,9 +217,9 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
 
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 40,
-                    vertical: 20,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: mobile ? 16 : 40,
+                    vertical: mobile ? 12 : 20,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,16 +236,16 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
 
                           const SizedBox(width: 10),
 
-                          AppText(
-                            'Review Requests',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
+                          Expanded(
+                            child: AppText(
+                              'Review Requests',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: mobile ? 22 : 28,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-
-                          const Spacer(),
 
                           IconButton(
                             tooltip: AppSettings.instance.tr('Refresh'),
@@ -307,6 +327,7 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
   }
 
   Widget _requestCard(LenderRequestData request) {
+    final mobile = MediaQuery.sizeOf(context).width < 600;
     final statusColor = request.status == 'approved'
         ? Colors.greenAccent
         : request.status == 'rejected'
@@ -324,9 +345,27 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
     final latestOffer = offers[request.id];
     final finalOffer = isFinalOffer(latestOffer) ? latestOffer : null;
 
+    final statusBadge = Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 8,
+      ),
+      decoration: BoxDecoration(
+        color: statusColor.withValues(alpha: .15),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: AppText(
+        request.status.toUpperCase(),
+        style: TextStyle(
+          color: statusColor,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(22),
+      padding: EdgeInsets.all(mobile ? 16 : 22),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: .08),
         borderRadius: BorderRadius.circular(20),
@@ -379,25 +418,14 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
                 ),
               ),
 
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: .15),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: AppText(
-                  request.status.toUpperCase(),
-                  style: TextStyle(
-                    color: statusColor,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              if (!mobile) statusBadge,
             ],
           ),
+
+          if (mobile) ...[
+            const SizedBox(height: 10),
+            statusBadge,
+          ],
 
           const SizedBox(height: 18),
 
@@ -521,7 +549,9 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
           if (request.status == 'pending') ...[
             const SizedBox(height: 20),
 
-            Row(
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
               children: [
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
@@ -534,8 +564,6 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
                     style: TextStyle(color: Colors.white),
                   ),
                 ),
-
-                const SizedBox(width: 12),
 
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(

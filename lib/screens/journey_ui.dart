@@ -516,72 +516,81 @@ class OtpInputState extends State<OtpInput> {
   Widget build(BuildContext context) {
     final code = _controller.text;
     final narrow = MediaQuery.sizeOf(context).width < 420;
-    final size = narrow ? 44.0 : 52.0;
-
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: GestureDetector(
-        onTap: widget.enabled ? _focus.requestFocus : null,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+    // Use the width of the enclosing card, not the entire browser viewport.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final margin = constraints.maxWidth < 300
+            ? 2.0
+            : (narrow ? 3.0 : 5.0);
+        final size = ((constraints.maxWidth - 12 * margin) / 6)
+            .clamp(0.0, narrow ? 44.0 : 52.0);
+        return Directionality(
+          textDirection: TextDirection.ltr,
+          child: GestureDetector(
+            onTap: widget.enabled ? _focus.requestFocus : null,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                for (var i = 0; i < 6; i++)
-                  Container(
-                    width: size,
-                    height: size + 6,
-                    margin: EdgeInsets.symmetric(horizontal: narrow ? 3 : 5),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .07),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        width: 1.6,
-                        color: widget.hasError
-                            ? Colors.redAccent
-                            : (i == code.length && _focus.hasFocus)
-                            ? kCyan
-                            : Colors.white24,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < 6; i++)
+                      Container(
+                        width: size,
+                        height: (size + 6).clamp(44.0, 58.0),
+                        margin: EdgeInsets.symmetric(horizontal: margin),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: .07),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            width: 1.6,
+                            color: widget.hasError
+                                ? Colors.redAccent
+                                : (i == code.length && _focus.hasFocus)
+                                ? kCyan
+                                : Colors.white24,
+                          ),
+                        ),
+                        child: Text(
+                          i < code.length ? code[i] : '',
+                          style: TextStyle(
+                            color: journeyText,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      i < code.length ? code[i] : '',
-                      style: TextStyle(
-                        color: journeyText,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  ],
+                ),
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: 0,
+                    child: TextField(
+                      controller: _controller,
+                      focusNode: _focus,
+                      enabled: widget.enabled,
+                      autofocus: true,
+                      keyboardType: TextInputType.number,
+                      autofillHints: const [AutofillHints.oneTimeCode],
+                      maxLength: 6,
+                      showCursor: false,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: const InputDecoration(counterText: ''),
+                      onChanged: (value) {
+                        setState(() {});
+                        widget.onChanged(value);
+
+                        if (value.length == 6) widget.onCompleted?.call(value);
+                      },
                     ),
                   ),
+                ),
               ],
             ),
-            Positioned.fill(
-              child: Opacity(
-                opacity: 0,
-                child: TextField(
-                  controller: _controller,
-                  focusNode: _focus,
-                  enabled: widget.enabled,
-                  autofocus: true,
-                  keyboardType: TextInputType.number,
-                  maxLength: 6,
-                  showCursor: false,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(counterText: ''),
-                  onChanged: (value) {
-                    setState(() {});
-                    widget.onChanged(value);
-
-                    if (value.length == 6) widget.onCompleted?.call(value);
-                  },
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

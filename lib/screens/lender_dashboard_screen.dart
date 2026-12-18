@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'rushd_home_logo.dart';
+import 'lender_mobile_header.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/error_messages.dart';
 
@@ -260,7 +261,27 @@ class _LenderDashboardScreenState extends State<LenderDashboardScreen> {
               // =========================
 
               LayoutBuilder(
-                builder: (context, box) => box.maxWidth < 820
+                builder: (context, box) => box.maxWidth < 600
+                    ? LenderMobileHeader(
+                        activeIndex: 0,
+                        trailing: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.lightBlue,
+          minimumSize: const Size(0, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        ),
+        onPressed: _signOut,
+        child: Text(
+          AppSettings.instance.tr('Sign Out'),
+          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+        ),
+      ),
+                        showNavigation: isVerified && !isCheckingVerification,
+                        onManage: () => _openManageOffers(context),
+                        onReview: () => _openReviewRequests(context),
+                      )
+                    : box.maxWidth < 820
                     ? _compactTopBar(context)
                     : Padding(
                         padding: const EdgeInsets.symmetric(
@@ -408,11 +429,13 @@ class _LenderDashboardScreenState extends State<LenderDashboardScreen> {
 
                                                   const SizedBox(width: 6),
 
-                                                  AppText(
-                                                    "Lender Representative Dashboard",
-                                                    style: const TextStyle(
-                                                      color: Colors.white60,
-                                                      fontSize: 12,
+                                                  Flexible(
+                                                    child: AppText(
+                                                      "Lender Representative Dashboard",
+                                                      style: const TextStyle(
+                                                        color: Colors.white60,
+                                                        fontSize: 12,
+                                                      ),
                                                     ),
                                                   ),
                                                 ],
@@ -518,6 +541,25 @@ class _LenderDashboardScreenState extends State<LenderDashboardScreen> {
                                       flex: isMobile ? 0 : 6,
                                       child: Column(
                                         children: [
+                                          if (MediaQuery.sizeOf(context).width < 600) ...[
+                                            _actionCard(
+                                              context,
+                                              title: "Manage Offers",
+                                              description: "Edit, update, or delete your bank's offers.",
+                                              icon: Icons.grid_view_rounded,
+                                              isFullWidth: true,
+                                              onTap: () => _openManageOffers(context),
+                                            ),
+                                            const SizedBox(height: 12),
+                                            _actionCard(
+                                              context,
+                                              title: "Review Requests",
+                                              description: "Check borrower applications.",
+                                              icon: Icons.check_circle_outline,
+                                              isFullWidth: true,
+                                              onTap: () => _openReviewRequests(context),
+                                            ),
+                                          ] else
                                           Row(
                                             children: [
                                               Expanded(
@@ -809,7 +851,12 @@ class _LenderDashboardScreenState extends State<LenderDashboardScreen> {
       borderRadius: BorderRadius.circular(25),
       child: Container(
         width: isFullWidth ? double.infinity : null,
-        height: isFullWidth ? 160 : 180,
+        height: MediaQuery.sizeOf(context).width < 600
+            ? null
+            : (isFullWidth ? 160 : 180),
+        constraints: MediaQuery.sizeOf(context).width < 600
+            ? const BoxConstraints(minHeight: 140)
+            : null,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.08),

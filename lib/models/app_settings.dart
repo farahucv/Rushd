@@ -26,6 +26,8 @@ class AppSettings extends ChangeNotifier {
     const m = <String, String>{
       // Navigation
       'Home': 'الرئيسية',
+      'Dashboard': 'لوحة التحكم',
+      'Return to Dashboard': 'العودة إلى لوحة التحكم',
       'Loan Options': 'خيارات القروض',
       'Request Status': 'حالة الطلب',
       'My Profile': 'ملفي الشخصي',
@@ -1146,7 +1148,7 @@ class AppSettings extends ChangeNotifier {
       'Reject Lender': 'رفض جهة التمويل',
       'You are rejecting': 'أنت على وشك رفض',
       'Write the reason for rejection...': 'اكتب سبب الرفض...',
-     
+
       'Please enter at least 5 characters.': 'يرجى إدخال 5 أحرف على الأقل.',
       'Confirm Reject': 'تأكيد الرفض',
       'Lender approved successfully': 'تمت الموافقة على جهة التمويل بنجاح',
@@ -1262,21 +1264,24 @@ class AppText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      AppSettings.instance.tr(data),
-      style: _style(style),
-      strutStyle: strutStyle,
-      textAlign: textAlign,
-      textDirection: textDirection,
-      locale: locale,
-      softWrap: softWrap,
-      overflow: overflow,
-      textScaler: textScaler,
-      maxLines: maxLines,
-      semanticsLabel: semanticsLabel,
-      textWidthBasis: textWidthBasis,
-      textHeightBehavior: textHeightBehavior,
-      selectionColor: selectionColor,
+    return AnimatedBuilder(
+      animation: AppSettings.instance,
+      builder: (context, _) => Text(
+        AppSettings.instance.tr(data),
+        style: _style(style),
+        strutStyle: strutStyle,
+        textAlign: textAlign,
+        textDirection: textDirection,
+        locale: locale,
+        softWrap: softWrap,
+        overflow: overflow,
+        textScaler: textScaler,
+        maxLines: maxLines,
+        semanticsLabel: semanticsLabel,
+        textWidthBasis: textWidthBasis,
+        textHeightBehavior: textHeightBehavior,
+        selectionColor: selectionColor,
+      ),
     );
   }
 }
@@ -1313,9 +1318,19 @@ class RichAppText extends StatelessWidget {
     this.textAlign = TextAlign.start,
   });
 
+  String _translateText(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return value;
+    final translated = AppSettings.instance.tr(trimmed);
+    final start = value.indexOf(trimmed);
+    return value.substring(0, start) +
+        translated +
+        value.substring(start + trimmed.length);
+  }
+
   TextSpan _translateSpan(TextSpan span) {
     return TextSpan(
-      text: span.text == null ? null : AppSettings.instance.tr(span.text!),
+      text: span.text == null ? null : _translateText(span.text!),
       style: AppText._style(span.style),
       recognizer: span.recognizer,
       mouseCursor: span.mouseCursor,
@@ -1335,6 +1350,10 @@ class RichAppText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RichText(text: _translateSpan(text), textAlign: textAlign);
+    return AnimatedBuilder(
+      animation: AppSettings.instance,
+      builder: (context, _) =>
+          RichText(text: _translateSpan(text), textAlign: textAlign),
+    );
   }
 }

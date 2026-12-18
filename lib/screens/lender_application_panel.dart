@@ -493,26 +493,37 @@ class _LenderApplicationPanelState extends State<LenderApplicationPanel> {
 
         const SizedBox(height: 8),
 
-        // Contact the borrower
-        Row(
-          children: [
-            const Icon(Icons.phone_in_talk, color: Colors.lightBlue, size: 20),
-            const SizedBox(width: 8),
-            Expanded(
-              child: AppText(
-                widget.request.borrowerPhone.isEmpty
-                    ? 'No phone number saved for this borrower.'
-                    : '${AppSettings.instance.tr('Borrower phone:')} ${widget.request.borrowerPhone}',
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-            ),
-            if (widget.request.borrowerPhone.isNotEmpty)
-              OutlinedButton.icon(
-                onPressed: _callBorrower,
-                icon: const Icon(Icons.call, size: 16),
-                label: Text(AppSettings.instance.tr('Call Borrower')),
-              ),
-          ],
+        // Contact information stays readable even on narrow request cards.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final info = Row(
+              children: [
+                const Icon(Icons.phone_in_talk, color: Colors.lightBlue, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: AppText(
+                    widget.request.borrowerPhone.isEmpty
+                        ? 'No phone number saved for this borrower.'
+                        : '${AppSettings.instance.tr('Borrower phone:')} ${widget.request.borrowerPhone}',
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                ),
+              ],
+            );
+            if (widget.request.borrowerPhone.isEmpty) return info;
+            final call = OutlinedButton.icon(
+              onPressed: _callBorrower,
+              icon: const Icon(Icons.call, size: 16),
+              label: Text(AppSettings.instance.tr('Call Borrower')),
+            );
+            if (MediaQuery.sizeOf(context).width < 600) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [info, const SizedBox(height: 8), call],
+              );
+            }
+            return Row(children: [Expanded(child: info), call]);
+          },
         ),
 
         if (app.lenderMessage.isNotEmpty) ...[
