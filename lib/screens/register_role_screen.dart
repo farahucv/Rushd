@@ -40,10 +40,12 @@ class _RegisterRoleScreenState extends State<RegisterRoleScreen> {
                       // ----- الجزء العلوي: تكبير اللوقو والعنوان -----
                       Image.asset(
                         'assets/images/rushd_log.png',
-                        width: (MediaQuery.sizeOf(context).width * .45).clamp(
-                          110.0,
-                          180.0,
-                        ), // تكبير اللوقو ليصبح أوضح
+                        width: MediaQuery.sizeOf(context).width < 600
+                            ? (MediaQuery.sizeOf(context).width * .45).clamp(
+                                110.0,
+                                180.0,
+                              )
+                            : 180, // تكبير اللوقو ليصبح أوضح
                       ),
                       const SizedBox(height: 20),
                       AppText(

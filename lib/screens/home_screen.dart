@@ -24,12 +24,10 @@ class HomeScreen extends StatelessWidget {
       animation: AppSettings.instance,
       builder: (context, _) {
         final viewportWidth = MediaQuery.sizeOf(context).width;
-        final compact = viewportWidth < 820;
-        final pagePadding = viewportWidth < 480
-            ? 16.0
-            : viewportWidth < 900
-            ? 28.0
-            : 80.0;
+        // Keep the original desktop/tablet composition intact. Only phones
+        // use the stacked header and hero layouts.
+        final mobile = viewportWidth < 600;
+        final pagePadding = mobile ? 16.0 : 80.0;
         return Directionality(
           textDirection: AppSettings.instance.isArabic
               ? TextDirection.rtl
@@ -53,58 +51,59 @@ class HomeScreen extends StatelessWidget {
                         horizontal: pagePadding,
                         vertical: 20,
                       ),
-                      child: Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 10,
-                        runSpacing: 12,
-                        children: [
-                          Image.asset(
-                            'assets/images/rushd_log.png',
-                            width: (viewportWidth * .42).clamp(110.0, 180.0),
-                          ),
-
-                          // Language
-                          _languageButton(),
-
-                          const SizedBox(width: 10),
-
-                          // Mode
-                          _modeButton(),
-
-                          const SizedBox(width: 16),
-
-                          // Sign in
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.lightBlue,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 22,
-                                vertical: 14,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const LoginScreen(),
+                      child: mobile
+                          ? _compactHomeHeader(context)
+                          : Row(
+                              children: [
+                                Image.asset(
+                                  'assets/images/rushd_log.png',
+                                  width: 180,
                                 ),
-                              );
-                            },
-                            child: AppText(
-                              'Sign in',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
+
+                                const Spacer(),
+
+                                // Language
+                                _languageButton(),
+
+                                const SizedBox(width: 10),
+
+                                // Mode
+                                _modeButton(),
+
+                                const SizedBox(width: 16),
+
+                                // Sign in
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.lightBlue,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 22,
+                                      vertical: 14,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const LoginScreen(),
+                                      ),
+                                    );
+                                  },
+                                  child: AppText(
+                                    'Sign in',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
                     ),
 
                     const SizedBox(height: 40),
@@ -112,165 +111,170 @@ class HomeScreen extends StatelessWidget {
                     // ================= HERO =================
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: pagePadding),
-                      child: Flex(
-                        direction: compact ? Axis.vertical : Axis.horizontal,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
+                      child: mobile
+                          ? _mobileHero(context)
+                          : Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.blue.withValues(alpha: 0.08),
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(
-                                      color: Colors.lightBlue.withValues(
-                                        alpha: 0.4,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Icon(
-                                        Icons.auto_awesome,
-                                        color: AppSettings.instance.isDark
-                                            ? Colors.white70
-                                            : const Color(0xff555566),
-                                        size: 15,
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.blue.withValues(
+                                            alpha: 0.08,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.lightBlue.withValues(
+                                              alpha: 0.4,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.auto_awesome,
+                                              color: AppSettings.instance.isDark
+                                                  ? Colors.white70
+                                                  : const Color(0xff555566),
+                                              size: 15,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            AppText(
+                                              'AI-supported loan recommendations',
+                                              style: TextStyle(
+                                                color: Colors.white70,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                      const SizedBox(width: 8),
+
+                                      const SizedBox(height: 20),
+
+                                      RichAppText(
+                                        text: const TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: 'Personalized\n',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 48,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: 'Loan Solutions\n',
+                                              style: TextStyle(
+                                                color: Colors.lightBlue,
+                                                fontSize: 48,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: 'for You',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 48,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+
+                                      const SizedBox(height: 20),
+
                                       AppText(
-                                        'AI-supported loan recommendations',
+                                        'Enter your loan type and financial details,\n'
+                                        'compare suitable offers, submit your request\n'
+                                        'through Rushd, and let lender representatives\n'
+                                        'review it inside the platform.',
                                         style: const TextStyle(
                                           color: Colors.white70,
-                                          fontSize: 12,
+                                          height: 1.5,
                                         ),
+                                      ),
+
+                                      const SizedBox(height: 30),
+
+                                      Wrap(
+                                        spacing: 15,
+                                        runSpacing: 12,
+                                        children: [
+                                          ElevatedButton(
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: Colors.lightBlue,
+                                              foregroundColor: Colors.white,
+                                            ),
+                                            onPressed: () {
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      const BorrowerRegisterScreen(),
+                                                ),
+                                              );
+                                            },
+                                            child: AppText(
+                                              'Start Your Assessment →',
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                          OutlinedButton(
+                                            onPressed: () {
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      const LenderRegisterScreen(),
+                                                ),
+                                              );
+                                            },
+                                            child: AppText('I am a Lender'),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
                                 ),
 
-                                const SizedBox(height: 20),
+                                const SizedBox(width: 50),
 
-                                RichAppText(
-                                  text: TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: 'Personalized\n',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: compact ? 36 : 48,
-                                          fontWeight: FontWeight.w900,
-                                        ),
+                                Expanded(
+                                  child: Container(
+                                    height: 350,
+                                    width: 450,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.08,
                                       ),
-                                      TextSpan(
-                                        text: 'Loan Solutions\n',
-                                        style: TextStyle(
-                                          color: Colors.lightBlue,
-                                          fontSize: compact ? 36 : 48,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                      TextSpan(
-                                        text: 'for You',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: compact ? 36 : 48,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-
-                                const SizedBox(height: 20),
-
-                                AppText(
-                                  'Enter your loan type and financial details,\n'
-                                  'compare suitable offers, submit your request\n'
-                                  'through Rushd, and let lender representatives\n'
-                                  'review it inside the platform.',
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    height: 1.5,
-                                  ),
-                                ),
-
-                                const SizedBox(height: 30),
-
-                                Wrap(
-                                  spacing: 15,
-                                  runSpacing: 12,
-                                  children: [
-                                    ElevatedButton(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.lightBlue,
-                                        foregroundColor: Colors.white,
-                                      ),
-                                      onPressed: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                const BorrowerRegisterScreen(),
-                                          ),
-                                        );
-                                      },
-                                      child: AppText(
-                                        'Start Your Assessment →',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                        ),
+                                      borderRadius: BorderRadius.circular(25),
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(25),
+                                      child: Image.asset(
+                                        'assets/images/Home_logo.jpeg',
+                                        fit: BoxFit.fill,
                                       ),
                                     ),
-                                    OutlinedButton(
-                                      onPressed: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                const LenderRegisterScreen(),
-                                          ),
-                                        );
-                                      },
-                                      child: AppText('I am a Lender'),
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-
-                          SizedBox(
-                            width: compact ? 0 : 50,
-                            height: compact ? 28 : 0,
-                          ),
-
-                          Expanded(
-                            child: Container(
-                              height: compact ? 240 : 350,
-                              width: compact ? double.infinity : 450,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(25),
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(25),
-                                child: Image.asset(
-                                  'assets/images/Home_logo.jpeg',
-                                  fit: BoxFit.fill,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
 
                     const SizedBox(height: 80),
@@ -348,7 +352,9 @@ class HomeScreen extends StatelessWidget {
 
                     // ================= PARTNERS =================
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 80),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: mobile ? 16 : 80,
+                      ),
                       child: partnersSection(),
                     ),
 
@@ -360,6 +366,213 @@ class HomeScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _compactHomeHeader(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Image.asset(
+              'assets/images/rushd_log.png',
+              width: (MediaQuery.sizeOf(context).width * .42).clamp(
+                110.0,
+                180.0,
+              ),
+            ),
+            const Spacer(),
+            IconButton(
+              tooltip: AppSettings.instance.tr('Menu'),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                backgroundColor: AppPalette.panel,
+                builder: (context) => SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        _languageButton(),
+                        _modeButton(),
+                        _homeSignInButton(context),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.menu, color: Colors.white),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            _languageButton(),
+            _modeButton(),
+            _homeSignInButton(context),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _homeSignInButton(BuildContext context) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Colors.lightBlue,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+      ),
+      child: AppText(
+        'Sign in',
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  /// Mobile hero layout deliberately avoids Expanded/Flexible. The whole
+  /// landing page is in a vertical SingleChildScrollView, so its height is
+  /// unbounded and flex children would trigger a RenderFlex exception.
+  Widget _mobileHero(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.blue.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: Colors.lightBlue.withValues(alpha: 0.4),
+                ),
+              ),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                children: [
+                  Icon(
+                    Icons.auto_awesome,
+                    color: AppSettings.instance.isDark
+                        ? Colors.white70
+                        : const Color(0xff555566),
+                    size: 15,
+                  ),
+                  AppText(
+                    'AI-supported loan recommendations',
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            RichAppText(
+              text: const TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Personalized\n',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 36,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  TextSpan(
+                    text: 'Loan Solutions\n',
+                    style: TextStyle(
+                      color: Colors.lightBlue,
+                      fontSize: 36,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  TextSpan(
+                    text: 'for You',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 36,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            AppText(
+              'Enter your loan type and financial details,\n'
+              'compare suitable offers, submit your request\n'
+              'through Rushd, and let lender representatives\n'
+              'review it inside the platform.',
+              style: const TextStyle(color: Colors.white70, height: 1.5),
+            ),
+            const SizedBox(height: 30),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.lightBlue,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const BorrowerRegisterScreen(),
+                    ),
+                  ),
+                  child: AppText(
+                    'Start Your Assessment â†’',
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
+                OutlinedButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const LenderRegisterScreen(),
+                    ),
+                  ),
+                  child: AppText('I am a Lender'),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 28),
+        Container(
+          height: 240,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(25),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(25),
+            child: Image.asset(
+              'assets/images/Home_logo.jpeg',
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -570,13 +783,13 @@ class HomeScreen extends StatelessWidget {
           horizontal: constraints.maxWidth < 600 ? 16 : 80,
         ),
         child: Flex(
-          direction: constraints.maxWidth < 760
+          direction: constraints.maxWidth < 600
               ? Axis.vertical
               : Axis.horizontal,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
-              width: constraints.maxWidth < 760 ? double.infinity : 350,
+              width: constraints.maxWidth < 600 ? double.infinity : 350,
               padding: const EdgeInsets.all(30),
               decoration: BoxDecoration(
                 color: AppPalette.panel,
@@ -622,7 +835,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
 
-            if (constraints.maxWidth < 760) ...[
+            if (constraints.maxWidth < 600) ...[
               const SizedBox(height: 20),
               _featureGrid(compact: true),
             ] else ...[

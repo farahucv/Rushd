@@ -397,10 +397,12 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
 
                   Image.asset(
                     'assets/images/rushd_log.png',
-                    width: (MediaQuery.sizeOf(context).width * .45).clamp(
-                      110.0,
-                      180.0,
-                    ),
+                    width: MediaQuery.sizeOf(context).width < 600
+                        ? (MediaQuery.sizeOf(context).width * .45).clamp(
+                            110.0,
+                            180.0,
+                          )
+                        : 180,
                   ),
 
                   const SizedBox(height: 20),

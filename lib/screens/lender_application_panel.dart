@@ -386,7 +386,11 @@ class _LenderApplicationPanelState extends State<LenderApplicationPanel> {
                   : '${dob.day.toString().padLeft(2, '0')}/${dob.month.toString().padLeft(2, '0')}/${dob.year}',
             ),
             _box('City', app.city),
-            _box('National Address', app.address),
+            _box(
+              'National Address',
+              app.address,
+              width: MediaQuery.sizeOf(context).width < 600 ? 190 : 390,
+            ),
             _box('Employer', app.employer),
             _box(
               'Employment sector',
@@ -1225,7 +1229,9 @@ class _InfoRequestDialogState extends State<_InfoRequestDialog> {
     return AlertDialog(
       title: AppText('Request More Information'),
       content: SizedBox(
-        width: (MediaQuery.sizeOf(context).width - 32).clamp(0.0, 520.0),
+        width: MediaQuery.sizeOf(context).width < 600
+            ? (MediaQuery.sizeOf(context).width - 32).clamp(0.0, 520.0)
+            : 520,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,

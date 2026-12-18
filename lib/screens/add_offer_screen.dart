@@ -160,6 +160,7 @@ class _AddOfferScreenState extends State<AddOfferScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 600;
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -172,15 +173,13 @@ class _AddOfferScreenState extends State<AddOfferScreen> {
         ),
         child: Center(
           child: SingleChildScrollView(
-            padding: EdgeInsets.all(
-              MediaQuery.sizeOf(context).width < 480 ? 16 : 30,
-            ),
+            padding: EdgeInsets.all(mobile ? 16 : 30),
             child: Container(
-              width: double.infinity,
-              constraints: const BoxConstraints(maxWidth: 500),
-              padding: EdgeInsets.all(
-                MediaQuery.sizeOf(context).width < 480 ? 20 : 30,
-              ),
+              width: mobile ? double.infinity : 500,
+              constraints: mobile
+                  ? const BoxConstraints(maxWidth: 500)
+                  : const BoxConstraints(),
+              padding: EdgeInsets.all(mobile ? 20 : 30),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(25),
