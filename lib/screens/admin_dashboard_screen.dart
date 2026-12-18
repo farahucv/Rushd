@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'rushd_home_logo.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/app_settings.dart';
@@ -476,8 +477,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ),
           child: Row(
             children: [
-              Image.asset(
-                'assets/images/rushd_log.png',
+              RushdHomeLogo(
                 width: compact ? 110 : 180,
                 errorBuilder: (context, error, stackTrace) =>
                     const Text(

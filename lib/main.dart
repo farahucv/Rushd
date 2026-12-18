@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'models/app_settings.dart';
 import 'screens/splash_screen.dart';
+import 'screens/home_screen.dart';
 import 'screens/borrower_dashboard_screen.dart';
 import 'screens/choose_loan_type_screen.dart';
 import 'screens/secure_loan_assessment_screen.dart';
@@ -70,6 +71,7 @@ class RushdApp extends StatelessWidget {
         home: const SplashScreen(),
 
         routes: {
+          '/home': (_) => const HomeScreen(),
           '/borrowerDashboard': (_) => const BorrowerDashboardScreen(),
           '/chooseLoanType': (_) => const ChooseLoanTypeScreen(),
           '/loanAssessment': (_) => const SecureLoanAssessmentScreen(),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'rushd_home_logo.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/error_messages.dart';
@@ -395,8 +396,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 children: [
                   const SizedBox(height: 30),
 
-                  Image.asset(
-                    'assets/images/rushd_log.png',
+                  RushdHomeLogo(
                     width: MediaQuery.sizeOf(context).width < 600
                         ? (MediaQuery.sizeOf(context).width * .45).clamp(
                             110.0,

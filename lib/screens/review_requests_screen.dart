@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'rushd_home_logo.dart';
 import '../services/error_messages.dart';
 import '../services/money_format.dart';
 
@@ -144,8 +145,7 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Image.asset(
-                      'assets/images/rushd_log.png',
+                    RushdHomeLogo(
                       width: 180,
                       errorBuilder: (context, error, stackTrace) => AppText(
                         'Rushd',

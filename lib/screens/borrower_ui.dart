@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'rushd_home_logo.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/error_messages.dart';
 
@@ -106,8 +107,7 @@ class BorrowerShell extends StatelessWidget {
       decoration: _headerDecoration,
       child: Row(
         children: [
-          Image.asset(
-            'assets/images/rushd_log.png',
+          RushdHomeLogo(
             width: 110,
             errorBuilder: (_, _, _) =>
                 AppText('Rushd', style: white(20, w: FontWeight.bold)),
@@ -161,8 +161,7 @@ class BorrowerShell extends StatelessWidget {
     decoration: _headerDecoration,
     child: Row(
       children: [
-        Image.asset(
-          'assets/images/rushd_log.png',
+        RushdHomeLogo(
           width: 150,
           errorBuilder: (_, _, _) =>
               AppText('Rushd', style: white(22, w: FontWeight.bold)),

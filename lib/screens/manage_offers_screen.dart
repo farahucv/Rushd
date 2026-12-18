@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'rushd_home_logo.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/error_messages.dart';
 import '../services/money_format.dart';
@@ -186,8 +187,7 @@ class _ManageOffersScreenState extends State<ManageOffersScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Image.asset(
-                      'assets/images/rushd_log.png',
+                    RushdHomeLogo(
                       width: 180,
                       errorBuilder: (context, error, stackTrace) {
                         return AppText(

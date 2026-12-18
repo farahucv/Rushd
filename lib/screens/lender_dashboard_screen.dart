@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'rushd_home_logo.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/error_messages.dart';
 
@@ -270,8 +271,7 @@ class _LenderDashboardScreenState extends State<LenderDashboardScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             // LOGO
-                            Image.asset(
-                              'assets/images/rushd_log.png',
+                            RushdHomeLogo(
                               width: 180,
                               errorBuilder: (context, error, stackTrace) =>
                                   AppText(
@@ -597,8 +597,7 @@ class _LenderDashboardScreenState extends State<LenderDashboardScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          Image.asset(
-            'assets/images/rushd_log.png',
+          RushdHomeLogo(
             width: 110,
             errorBuilder: (context, error, stackTrace) => AppText(
               'Rushd',

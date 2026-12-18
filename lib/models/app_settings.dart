@@ -56,6 +56,7 @@ class AppSettings extends ChangeNotifier {
           'من خلال رشد ليتمكن ممثلو جهات التمويل\n'
           'من مراجعته داخل المنصة.',
       'Start Your Assessment →': 'ابدأ تقييمك ←',
+      'Start Your Assessment': 'ابدأ تقييمك',
       'I am a Lender': 'أنا جهة تمويل',
 
       'SIMPLE PROCESS': 'خطوات بسيطة',

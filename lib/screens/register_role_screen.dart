@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'rushd_home_logo.dart';
 import '../models/app_settings.dart';
 import 'borrower_register_screen.dart';
 import 'lender_register_screen.dart';
@@ -38,8 +39,7 @@ class _RegisterRoleScreenState extends State<RegisterRoleScreen> {
                       const SizedBox(height: 30),
 
                       // ----- الجزء العلوي: تكبير اللوقو والعنوان -----
-                      Image.asset(
-                        'assets/images/rushd_log.png',
+                      RushdHomeLogo(
                         width: MediaQuery.sizeOf(context).width < 600
                             ? (MediaQuery.sizeOf(context).width * .45).clamp(
                                 110.0,

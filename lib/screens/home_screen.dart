@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'rushd_home_logo.dart';
 
 import '../models/app_settings.dart';
 import 'login_screen.dart';
@@ -55,8 +56,7 @@ class HomeScreen extends StatelessWidget {
                           ? _compactHomeHeader(context)
                           : Row(
                               children: [
-                                Image.asset(
-                                  'assets/images/rushd_log.png',
+                                RushdHomeLogo(
                                   width: 180,
                                 ),
 
@@ -375,8 +375,7 @@ class HomeScreen extends StatelessWidget {
         Expanded(
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Image.asset(
-              'assets/images/rushd_log.png',
+            child: RushdHomeLogo(
               width: (MediaQuery.sizeOf(context).width * .32).clamp(
                 92.0,
                 140.0,
@@ -518,9 +517,22 @@ class HomeScreen extends StatelessWidget {
                       builder: (context) => const BorrowerRegisterScreen(),
                     ),
                   ),
-                  child: AppText(
-                    'Start Your Assessment â†’',
-                    style: const TextStyle(color: Colors.white),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const AppText(
+                        'Start Your Assessment',
+                        style: TextStyle(color: Colors.white),
+                      ),
+                      const SizedBox(width: 6),
+                      Icon(
+                        AppSettings.instance.isArabic
+                            ? Icons.arrow_back
+                            : Icons.arrow_forward,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                    ],
                   ),
                 ),
                 OutlinedButton(
