@@ -435,34 +435,6 @@ class HomeScreen extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.blue.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: Colors.lightBlue.withValues(alpha: 0.4),
-                ),
-              ),
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                children: [
-                  Icon(
-                    Icons.auto_awesome,
-                    color: AppSettings.instance.isDark
-                        ? Colors.white70
-                        : const Color(0xff555566),
-                    size: 15,
-                  ),
-                  AppText(
-                    'AI-supported loan recommendations',
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
             RichAppText(
               text: const TextSpan(
                 children: [
@@ -549,18 +521,17 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 28),
-        Container(
-          height: 240,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(25),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(25),
-            child: Image.asset(
-              'assets/images/Home_logo.jpeg',
-              fit: BoxFit.cover,
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(25),
+              child: Image.asset(
+                'assets/images/Home_logo.jpeg',
+                width: double.infinity,
+                fit: BoxFit.contain,
+                alignment: Alignment.center,
+              ),
             ),
           ),
         ),
