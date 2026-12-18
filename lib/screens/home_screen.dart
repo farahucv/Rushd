@@ -106,7 +106,7 @@ class HomeScreen extends StatelessWidget {
                             ),
                     ),
 
-                    const SizedBox(height: 40),
+                    SizedBox(height: mobile ? 24 : 40),
 
                     // ================= HERO =================
                     Padding(
@@ -373,50 +373,60 @@ class HomeScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Image.asset(
-              'assets/images/rushd_log.png',
-              width: (MediaQuery.sizeOf(context).width * .42).clamp(
-                110.0,
-                180.0,
-              ),
+        Center(
+          child: Image.asset(
+            'assets/images/rushd_log.png',
+            width: (MediaQuery.sizeOf(context).width * .42).clamp(
+              110.0,
+              180.0,
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            _languageButton(),
-            _modeButton(),
-            _homeSignInButton(context),
-          ],
+        const SizedBox(height: 16),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Row(
+              children: [
+                Expanded(child: _languageButton(compact: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _modeButton(compact: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _homeSignInButton(context)),
+              ],
+            ),
+          ),
         ),
       ],
     );
   }
 
   Widget _homeSignInButton(BuildContext context) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.lightBlue,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      ),
-      onPressed: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
-      ),
-      child: AppText(
-        'Sign in',
-        style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
+    return SizedBox(
+      height: 48,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.lightBlue,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        ),
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const LoginScreen()),
+        ),
+        child: const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: AppText(
+            'Sign in',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ),
       ),
     );
@@ -556,7 +566,7 @@ class HomeScreen extends StatelessWidget {
   // LANGUAGE BUTTON
   // ============================================================
 
-  Widget _languageButton() {
+  Widget _languageButton({bool compact = false}) {
     return PopupMenuButton<bool>(
       tooltip: AppSettings.instance.tr('Language'),
       onSelected: (isArabic) {
@@ -593,6 +603,7 @@ class HomeScreen extends StatelessWidget {
       child: _headerSettingButton(
         Icons.language,
         AppSettings.instance.isArabic ? 'اللغة' : 'Language',
+        compact: compact,
       ),
     );
   }
@@ -601,7 +612,7 @@ class HomeScreen extends StatelessWidget {
   // MODE BUTTON
   // ============================================================
 
-  Widget _modeButton() {
+  Widget _modeButton({bool compact = false}) {
     return PopupMenuButton<bool>(
       tooltip: AppSettings.instance.tr('Mode'),
       onSelected: (isDark) {
@@ -644,14 +655,50 @@ class HomeScreen extends StatelessWidget {
             ? Icons.dark_mode_outlined
             : Icons.light_mode_outlined,
         AppSettings.instance.isArabic ? 'الوضع' : 'Mode',
+        compact: compact,
       ),
     );
   }
 
-  Widget _headerSettingButton(IconData icon, String label) {
+  Widget _headerSettingButton(
+    IconData icon,
+    String label, {
+    bool compact = false,
+  }) {
     final foreground = AppSettings.instance.isDark
         ? Colors.white
         : const Color(0xff202033);
+
+    if (compact) {
+      return Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: AppPalette.panel,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppPalette.border),
+        ),
+        alignment: Alignment.center,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: foreground),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  color: foreground,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
