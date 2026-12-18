@@ -382,30 +382,6 @@ class HomeScreen extends StatelessWidget {
                 180.0,
               ),
             ),
-            const Spacer(),
-            IconButton(
-              tooltip: AppSettings.instance.tr('Menu'),
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                backgroundColor: AppPalette.panel,
-                builder: (context) => SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: [
-                        _languageButton(),
-                        _modeButton(),
-                        _homeSignInButton(context),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              icon: const Icon(Icons.menu, color: Colors.white),
-            ),
           ],
         ),
         const SizedBox(height: 12),
