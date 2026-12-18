@@ -523,7 +523,7 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 28),
         Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 320),
+            constraints: const BoxConstraints(maxWidth: 370),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(25),
               child: Image.asset(
