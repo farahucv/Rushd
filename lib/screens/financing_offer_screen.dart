@@ -690,8 +690,6 @@ class ScheduleTable extends StatelessWidget {
         columns: [
           DataColumn(label: AppText('#', style: head)),
           DataColumn(label: AppText('Due date', style: head)),
-          DataColumn(label: AppText('Principal', style: head), numeric: true),
-          DataColumn(label: AppText('Profit', style: head), numeric: true),
           DataColumn(label: AppText('Installment', style: head), numeric: true),
           DataColumn(label: AppText('Remaining', style: head), numeric: true),
         ],
@@ -701,8 +699,6 @@ class ScheduleTable extends StatelessWidget {
               cells: [
                 DataCell(Text('${r.installmentNo}', style: cell)),
                 DataCell(Text(formatDate(r.dueDate), style: cell)),
-                DataCell(Text(formatNumber(r.principalPart), style: cell)),
-                DataCell(Text(formatNumber(r.profitPart), style: cell)),
                 DataCell(Text(formatNumber(r.installment), style: cell)),
                 DataCell(Text(formatNumber(r.remainingBalance), style: cell)),
               ],
