@@ -355,7 +355,7 @@ class HomeScreen extends StatelessWidget {
                       padding: EdgeInsets.symmetric(
                         horizontal: mobile ? 16 : 80,
                       ),
-                      child: partnersSection(),
+                      child: partnersSection(mobile: mobile),
                     ),
 
                     const SizedBox(height: 80),
@@ -899,10 +899,42 @@ class HomeScreen extends StatelessWidget {
   // PARTNER BANKS
   // ============================================================
 
-  Widget partnersSection() {
+  Widget partnersSection({bool mobile = false}) {
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppText(
+          'BANKS SHOWN (SAMPLE DATA)',
+          style: const TextStyle(
+            color: Colors.lightBlue,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 2.5,
+          ),
+        ),
+        const SizedBox(height: 6),
+        AppText(
+          'Compare offers from banks shown (sample data)',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: mobile ? 20 : 24,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+    const description = AppText(
+      'Rushd displays sample offers from the banks shown (sample data) to demonstrate the comparison and request flow.',
+      style: TextStyle(
+        color: Colors.white54,
+        fontSize: 12,
+        height: 1.4,
+      ),
+    );
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(35),
+      padding: EdgeInsets.all(mobile ? 20 : 35),
       decoration: BoxDecoration(
         color: AppPalette.panel,
         borderRadius: BorderRadius.circular(28),
@@ -911,116 +943,105 @@ class HomeScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText(
-                    'BANKS SHOWN (SAMPLE DATA)',
-                    style: const TextStyle(
-                      color: Colors.lightBlue,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2.5,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  AppText(
-                    'Compare offers from banks shown (sample data)',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(width: 30),
-
-              Flexible(
-                child: Container(
-                  constraints: const BoxConstraints(maxWidth: 400),
-                  child: AppText(
-                    'Rushd displays sample offers from the banks shown (sample data) to demonstrate the comparison and request flow.',
-                    style: const TextStyle(
-                      color: Colors.white54,
-                      fontSize: 12,
-                      height: 1.4,
-                    ),
+          if (mobile) ...[
+            heading,
+            const SizedBox(height: 12),
+            description,
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                heading,
+                const SizedBox(width: 30),
+                Flexible(
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 400),
+                    child: description,
                   ),
                 ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 35),
-
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 12,
-            runSpacing: 12,
-            children: partnerBanks.map((bank) {
-              return Container(
-                width: 220,
-                height: 90,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 10,
-                  horizontal: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: AppSettings.instance.isDark
-                      ? Colors.white.withValues(alpha: 0.06)
-                      : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppPalette.border),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      height: 38,
-                      child: Image.asset(
-                        bank['logo']!,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Icon(
-                            Icons.account_balance,
-                            color: Colors.blueGrey,
-                            size: 28,
-                          );
-                        },
-                      ),
-                    ),
-
-                    const SizedBox(height: 6),
-
-                    AppText(
-                      bank['name']!,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
-
+              ],
+            ),
+          SizedBox(height: mobile ? 20 : 35),
+          if (mobile)
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final available = constraints.maxWidth;
+                final cardWidth = available >= 280
+                    ? (available - 12) / 2
+                    : available;
+                return _bankCards(cardWidth: cardWidth, mobile: true);
+              },
+            )
+          else
+            _bankCards(),
           const SizedBox(height: 18),
-
           AppText(
             'Bank names are used for academic demonstration only; Rushd has no partnership with these banks.',
             style: const TextStyle(color: Colors.white38, fontSize: 11),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _bankCards({double cardWidth = 220, bool mobile = false}) {
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 12,
+      runSpacing: 12,
+      children: partnerBanks.map((bank) {
+        return Container(
+          width: cardWidth,
+          height: mobile ? null : 90,
+          constraints: mobile
+              ? const BoxConstraints(minHeight: 100)
+              : null,
+          padding: const EdgeInsets.symmetric(
+            vertical: 10,
+            horizontal: 12,
+          ),
+          decoration: BoxDecoration(
+            color: AppSettings.instance.isDark
+                ? Colors.white.withValues(alpha: 0.06)
+                : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppPalette.border),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: mobile ? MainAxisSize.min : MainAxisSize.max,
+            children: [
+              SizedBox(
+                height: 38,
+                child: Image.asset(
+                  bank['logo']!,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Icon(
+                      Icons.account_balance,
+                      color: Colors.blueGrey,
+                      size: 28,
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 6),
+
+              AppText(
+                bank['name']!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 }
