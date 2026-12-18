@@ -370,45 +370,39 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _compactHomeHeader(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Row(
       children: [
-        Center(
-          child: Image.asset(
-            'assets/images/rushd_log.png',
-            width: (MediaQuery.sizeOf(context).width * .42).clamp(
-              110.0,
-              180.0,
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Image.asset(
+              'assets/images/rushd_log.png',
+              width: (MediaQuery.sizeOf(context).width * .32).clamp(
+                92.0,
+                140.0,
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Row(
-              children: [
-                Expanded(child: _languageButton(compact: true)),
-                const SizedBox(width: 8),
-                Expanded(child: _modeButton(compact: true)),
-                const SizedBox(width: 8),
-                Expanded(child: _homeSignInButton(context)),
-              ],
-            ),
-          ),
-        ),
+        const SizedBox(width: 8),
+        _languageButton(compact: true),
+        const SizedBox(width: 6),
+        _modeButton(compact: true),
+        const SizedBox(width: 6),
+        _homeSignInButton(context),
       ],
     );
   }
 
   Widget _homeSignInButton(BuildContext context) {
     return SizedBox(
-      height: 48,
+      width: 70,
+      height: 44,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.lightBlue,
           foregroundColor: Colors.white,
-          minimumSize: const Size(0, 48),
+          minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -671,32 +665,15 @@ class HomeScreen extends StatelessWidget {
 
     if (compact) {
       return Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        width: 44,
+        height: 44,
         decoration: BoxDecoration(
           color: AppPalette.panel,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppPalette.border),
         ),
         alignment: Alignment.center,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: foreground),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  color: foreground,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
+        child: Icon(icon, size: 19, color: foreground),
       );
     }
 
