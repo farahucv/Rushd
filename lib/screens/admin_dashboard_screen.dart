@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'rushd_home_logo.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/app_settings.dart';
+import '../services/admin_request_service.dart';
+import 'admin_requests_panel.dart';
 import 'home_screen.dart';
+import 'rushd_home_logo.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   final String adminName;
@@ -21,6 +23,8 @@ class AdminDashboardScreen extends StatefulWidget {
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   final SupabaseClient supabase = Supabase.instance.client;
 
+  late final _requests = AdminRequestService(supabase);
+  bool _showRequests = true;
   bool isLoading = true;
   bool isAdmin = false;
   bool isRefreshing = false;
@@ -71,10 +75,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       if (!mounted) return;
       setState(() {
         isAdmin = true;
+        isLoading = false;
         errorMessage = null;
       });
-
-      await loadLenders(showLoader: true);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -98,18 +101,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         .toList();
   }
 
-  Future<void> loadLenders({bool showLoader = false}) async {
-    if (showLoader && mounted) {
-      setState(() {
-        isLoading = true;
-        errorMessage = null;
-      });
-    } else if (mounted) {
-      setState(() {
-        isRefreshing = true;
-        errorMessage = null;
-      });
-    }
+  Future<void> loadLenders() async {
+    if (!mounted) return;
+    setState(() {
+      isRefreshing = true;
+      errorMessage = null;
+    });
 
     try {
       final results = await Future.wait([
@@ -123,14 +120,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         pendingLenders = results[0];
         approvedLenders = results[1];
         rejectedLenders = results[2];
-        isLoading = false;
         isRefreshing = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         errorMessage = _translatedError(e);
-        isLoading = false;
         isRefreshing = false;
       });
     }
@@ -420,48 +415,78 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       ),
     );
   }
-    Widget _dashboard() {
+
+  Widget _dashboard() {
     return Column(
       children: [
         _topBar(),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: loadLenders,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isMobile = constraints.maxWidth < 900;
-
-                return ListView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 16 : 40,
-                    vertical: 20,
-                  ),
-                  children: [
-                    _welcomePanel(),
-                    const SizedBox(height: 28),
-                    _sectionHeader(),
-                    const SizedBox(height: 16),
-                    _statusSelector(),
-                    const SizedBox(height: 18),
-                    if (errorMessage != null)
-                      _inlineError()
-                    else if (visibleLenders.isEmpty)
-                      _emptyState()
-                    else
-                      ...visibleLenders.map(_lenderCard),
-                    if (isRefreshing) ...[
-                      const SizedBox(height: 12),
-                      const Center(
-                        child: CircularProgressIndicator(),
-                      ),
-                    ],
-                  ],
-                );
-              },
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: SegmentedButton<bool>(
+            showSelectedIcon: false,
+            style: SegmentedButton.styleFrom(
+              foregroundColor: Colors.white70,
+              selectedForegroundColor: Colors.white,
+              selectedBackgroundColor: const Color(0xff18638e),
+              side: const BorderSide(color: Colors.white24),
             ),
+            segments: [
+              ButtonSegment(value: true, label: Text(tr('Borrower requests'))),
+              ButtonSegment(value: false, label: Text(tr('Lender accounts'))),
+            ],
+            selected: {_showRequests},
+            onSelectionChanged: (value) {
+              setState(() => _showRequests = value.single);
+              if (!_showRequests && !isRefreshing) loadLenders();
+            },
           ),
         ),
+        Expanded(
+          child: _showRequests
+              ? AdminRequestsPanel(service: _requests)
+              : _lenderAccounts(),
+        ),
       ],
+    );
+  }
+
+  Widget _lenderAccounts() {
+    return RefreshIndicator(
+      onRefresh: loadLenders,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isMobile = constraints.maxWidth < 900;
+
+          return ListView(
+            padding: EdgeInsets.symmetric(
+              horizontal: isMobile ? 16 : 40,
+              vertical: 20,
+            ),
+            children: [
+              _welcomePanel(),
+              const SizedBox(height: 28),
+              _sectionHeader(),
+              const SizedBox(height: 16),
+              _statusSelector(),
+              const SizedBox(height: 18),
+              if (errorMessage != null)
+                _inlineError()
+              else if (isRefreshing && visibleLenders.isEmpty)
+                const SizedBox.shrink()
+              else if (visibleLenders.isEmpty)
+                _emptyState()
+              else
+                ...visibleLenders.map(_lenderCard),
+              if (isRefreshing) ...[
+                const SizedBox(height: 12),
+                const Center(
+                  child: CircularProgressIndicator(),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -825,13 +850,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       ),
     );
   }
-    Widget _lenderCard(Map<String, dynamic> lender) {
+
+  Widget _lenderCard(Map<String, dynamic> lender) {
     final name = lender['full_name']?.toString() ?? '-';
     final bank = lender['bank_name']?.toString() ?? '-';
     final email = lender['email']?.toString() ?? '-';
     final phone = lender['phone']?.toString() ?? '-';
 
-    final createdAt = _formatDate(lender['created_at']);
     final reason =
         lender['lender_rejection_reason']?.toString();
     final userId = lender['id']?.toString();
@@ -1108,8 +1133,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
           ),
           IconButton(
-            onPressed: () =>
-                loadLenders(showLoader: true),
+            onPressed: isRefreshing ? null : loadLenders,
             icon: const Icon(
               Icons.refresh,
               color: Colors.white,
@@ -1158,49 +1182,5 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         ),
       ),
     );
-  }
-
-  Widget _navItem(
-    String title, {
-    bool active = false,
-  }) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          tr(title),
-          style: TextStyle(
-            color: active
-                ? Colors.lightBlue
-                : Colors.white60,
-            fontSize: 14,
-            fontWeight: active
-                ? FontWeight.bold
-                : FontWeight.normal,
-          ),
-        ),
-        if (active) ...[
-          const SizedBox(height: 4),
-          Container(
-            width: 25,
-            height: 2,
-            color: Colors.lightBlue,
-          ),
-        ],
-      ],
-    );
-  }
-
-  String _formatDate(dynamic value) {
-    if (value == null) return '-';
-
-    final parsed = DateTime.tryParse(value.toString());
-    if (parsed == null) return value.toString();
-
-    final local = parsed.toLocal();
-    final day = local.day.toString().padLeft(2, '0');
-    final month = local.month.toString().padLeft(2, '0');
-
-    return '$day/$month/${local.year}';
   }
 }

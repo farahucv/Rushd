@@ -107,6 +107,18 @@ class LoanRequestService {
       throw Exception('Offer information is incomplete.');
     }
 
+    // A different account may have signed in from a second browser tab.
+    final profile = await _supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
+    if (profile?['role'] != 'borrower') {
+      throw Exception(
+        'Sign in with a borrower account to submit a loan request.',
+      );
+    }
+
     // Eligibility values are calculated automatically
     // by the Supabase database trigger.
     await _supabase.from('loan_requests').insert({
@@ -262,7 +274,7 @@ class LoanRequestService {
       throw Exception('Invalid request status.');
     }
 
-    await _supabase
+    final saved = await _supabase
         .from('loan_requests')
         .update({
           'status': status,
@@ -270,7 +282,17 @@ class LoanRequestService {
           'updated_at': DateTime.now().toUtc().toIso8601String(),
         })
         .eq('id', requestId)
-        .eq('lender_id', user.id);
+        .eq('lender_id', user.id)
+        .eq('status', 'pending')
+        .select('id, status');
+
+    if (saved.length != 1 ||
+        saved.single['id'] != requestId ||
+        saved.single['status'] != status) {
+      throw Exception(
+        'The decision was not saved. Refresh the request list and try again.',
+      );
+    }
   }
 
   double _toDouble(dynamic value) {

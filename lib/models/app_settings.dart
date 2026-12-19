@@ -1122,6 +1122,22 @@ class AppSettings extends ChangeNotifier {
 
 
       // ===== Administrator dashboard =====
+      'Borrower requests': 'طلبات المقترضين',
+      'Lender accounts': 'حسابات جهات التمويل',
+      'Filter by the lender’s initial decision.':
+          'يعتمد التصنيف على قرار جهة التمويل المبدئي.',
+      'All requests': 'كل الطلبات',
+      'No matching requests.': 'لا توجد طلبات بهذه الحالة.',
+      'Awaiting lender review': 'بانتظار مراجعة جهة التمويل',
+      'Awaiting borrower application': 'بانتظار استكمال المقترض لطلب التمويل',
+      'Final offer issued': 'صدر العرض النهائي',
+      'Cancelled': 'ملغى',
+      'Refresh failed. Showing the last saved results.':
+          'تعذّر التحديث. تظهر آخر نتائج تم جلبها.',
+      'Sign in with a borrower account to submit a loan request.':
+          'سجّل الدخول بحساب مقترض لإرسال طلب قرض.',
+      'The decision was not saved. Refresh the request list and try again.':
+          'لم يُحفظ القرار. حدّث قائمة الطلبات وحاول مرة أخرى.',
       'Administrator': 'المسؤول',
       'Welcome': 'مرحبًا',
       'Rushd Administration': 'إدارة رشد',
