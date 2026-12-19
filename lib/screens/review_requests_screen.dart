@@ -33,6 +33,9 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
   Map<String, FinancingOffer?> offers = {};
 
   bool isLoading = true;
+  bool _refreshing = false;
+  int _loadId = 0;
+  int _revision = 0;
 
   String? errorMessage;
 
@@ -44,30 +47,52 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
   }
 
   Future<void> _loadRequests() async {
+    if (!mounted) return;
+    final id = ++_loadId;
+    if (!isLoading) {
+      setState(() {
+        _refreshing = true;
+        isLoading = errorMessage != null;
+        errorMessage = null;
+      });
+    }
     try {
       final data = await _requestService.getLenderRequests();
 
+      if (!mounted || id != _loadId) return;
       Map<String, FinancingOffer?> loadedOffers = {};
+      bool pipelineFailed = false;
 
       try {
         final pipeline = await _financingService.getLenderPipeline();
         loadedOffers = {for (final e in pipeline.entries) e.key: e.value.offer};
       } catch (_) {
-        // The request list still works without the financing data.
+        pipelineFailed = true;
       }
 
-      if (!mounted) return;
+      if (!mounted || id != _loadId) return;
 
       setState(() {
+        // Refresh independently loaded details even when request IDs stay the same.
+        _revision = id;
         requests = data;
         offers = loadedOffers;
+        _refreshing = false;
         isLoading = false;
         errorMessage = null;
       });
+      if (pipelineFailed) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppSettings.instance.isArabic
+              ? 'تم تحميل الطلبات، وتعذّر تحديث عروض التمويل.'
+              : 'Requests loaded, but financing offers could not be refreshed.')),
+        );
+      }
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || id != _loadId) return;
 
       setState(() {
+        _refreshing = false;
         isLoading = false;
         errorMessage = friendlyError(error);
       });
@@ -247,9 +272,14 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
                             ),
                           ),
 
+                          if (_refreshing && !isLoading)
+                            const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
                           IconButton(
                             tooltip: AppSettings.instance.tr('Refresh'),
-                            onPressed: _loadRequests,
+                            onPressed: isLoading || _refreshing ? null : _loadRequests,
                             icon: const Icon(
                               Icons.refresh,
                               color: Colors.white,
@@ -468,7 +498,7 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
           // Simulated credit bureau: includes the borrower's other Rushd
           // financings, which every debt-burden check counts.
           CreditBureauSummaryLoader(
-            key: ValueKey('bureau_${request.borrowerId}_${request.id}'),
+            key: ValueKey('bureau_${request.borrowerId}_${request.id}_$_revision'),
             borrowerId: request.borrowerId,
           ),
 
@@ -542,7 +572,7 @@ class _ReviewRequestsScreenState extends State<ReviewRequestsScreen> {
 
           if (request.status == 'approved')
             LenderApplicationPanel(
-              key: ValueKey('application_${request.id}'),
+              key: ValueKey('application_${request.id}_$_revision'),
               request: request,
             ),
 

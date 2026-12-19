@@ -48,6 +48,8 @@ class _LenderApplicationPanelState extends State<LenderApplicationPanel> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
+    if (!isLoading) setState(() => isLoading = true);
     try {
       final app = await _service.getForRequest(widget.request.id);
 
@@ -314,7 +316,7 @@ class _LenderApplicationPanelState extends State<LenderApplicationPanel> {
               ),
               IconButton(
                 tooltip: AppSettings.instance.tr('Refresh'),
-                onPressed: _load,
+                onPressed: isLoading || isBusy ? null : _load,
                 icon: const Icon(Icons.refresh, color: Colors.white70),
               ),
             ],
